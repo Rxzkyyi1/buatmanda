@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buat Kamu 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#ffe3ec; --bg2:#fff4e6; --accent:#ff5c8a; --accent-dark:#e0366a; --ink:#4a3340;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Quicksand',sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    background-attachment:fixed;min-height:100vh;overflow-x:hidden;
+  }
+  .page{display:none;position:relative;z-index:1}
+  .page.active{display:flex;flex-direction:column;align-items:center;animation:pageIn .9s ease}
+  @keyframes pageIn{from{opacity:0;transform:translateY(16px)}}
+  .full{min-height:100vh;justify-content:center;text-align:center;padding:60px 20px}
+
+  /* hati melayang */
+  .heart-bg{position:fixed;bottom:-40px;pointer-events:none;z-index:0;opacity:.7;animation:floatUp linear forwards}
+  @keyframes floatUp{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+
+  .btn{
+    font-family:'Quicksand',sans-serif;font-weight:600;font-size:1.05rem;border:none;cursor:pointer;
+    padding:14px 34px;border-radius:999px;background:var(--accent);color:#fff;
+    box-shadow:0 8px 22px rgba(255,92,138,.4);transition:transform .2s,background .2s;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.04);background:var(--accent-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+
+  /* INTRO */
+  #intro h1{font-family:'Caveat',cursive;font-size:clamp(2.6rem,9vw,4.6rem);line-height:1.1;margin-bottom:14px}
+  #intro p{font-size:1.1rem;opacity:.8;margin-bottom:34px;max-width:420px;white-space:pre-line;line-height:1.7}
+  .envelope{font-size:4.5rem;animation:bob 2.2s ease-in-out infinite;margin-bottom:10px}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+
+  /* ===== PAGE 1: POLAROID ===== */
+  #page1{padding:70px 20px 90px}
+  .gtitle{font-family:'Caveat',cursive;font-size:clamp(2rem,6vw,3rem);margin-bottom:50px;text-align:center;max-width:520px;line-height:1.2}
+  #polaroids{display:flex;flex-direction:column;align-items:center;gap:64px}
+  .polaroid{
+    background:#fff;padding:14px 14px 58px;width:min(320px,82vw);
+    box-shadow:0 14px 30px rgba(74,51,64,.22),0 2px 4px rgba(0,0,0,.1);
+    position:relative;opacity:0;transform:translateY(60px) rotate(0deg);
+    transition:opacity .8s,transform .9s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .polaroid.show{opacity:1;transform:translateY(0) rotate(var(--rot))}
+  .polaroid:hover{transform:translateY(-6px) rotate(0deg) scale(1.04);z-index:5}
+  .polaroid::before{
+    content:"";position:absolute;top:-14px;left:50%;width:90px;height:28px;
+    transform:translateX(-50%) rotate(-3deg);background:rgba(255,214,102,.65);
+    box-shadow:0 1px 3px rgba(0,0,0,.15);
+  }
+  .photo{width:100%;aspect-ratio:1/1;background:#222;overflow:hidden;position:relative}
+  .photo img,.photo .ph{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .ph{display:flex;align-items:center;justify-content:center;font-size:4rem;
+    background:linear-gradient(135deg,#ffc2d4,#ffe5b4)}
+  /* efek polaroid "developing" */
+  .polaroid.show .photo>*{animation:develop 3.6s ease-out forwards}
+  @keyframes develop{
+    0%{filter:brightness(0) sepia(1) blur(6px);opacity:.9}
+    35%{filter:brightness(.55) sepia(.9) saturate(.5) blur(4px)}
+    70%{filter:brightness(1) sepia(.5) saturate(.9) blur(1px)}
+    100%{filter:brightness(1.03) sepia(.12) saturate(1.1) blur(0)}
+  }
+  .photo::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 45%);pointer-events:none}
+  .caption{
+    position:absolute;left:0;right:0;bottom:12px;font-family:'Caveat',cursive;
+    font-size:1.35rem;line-height:1.15;color:#3b2b35;padding:0 14px;
+  }
+  .scroll-hint{margin:60px 0 10px;opacity:.6;font-size:.95rem;animation:bob 2s infinite;text-align:center}
+
+  /* SURAT */
+  .letter{
+    width:min(560px,92vw);margin-top:30px;padding:46px 34px 40px;position:relative;
+    background:
+      repeating-linear-gradient(transparent 0 35px,rgba(255,92,138,.13) 35px 36px),
+      #fffdf8;
+    box-shadow:0 16px 40px rgba(74,51,64,.2);border-radius:4px;
+    border-left:3px solid rgba(255,92,138,.35);
+  }
+  .letter::before{content:"💌";position:absolute;top:-22px;right:26px;font-size:2.2rem;transform:rotate(12deg)}
+  .letter p{
+    font-family:'Caveat',cursive;font-size:clamp(1.35rem,4.2vw,1.65rem);line-height:36px;
+    margin-bottom:36px;opacity:0;transform:translateY(18px);
+    transition:opacity 1.2s ease,transform 1.2s ease;
+  }
+  .letter p.show{opacity:1;transform:none}
+  .letter p.sign{text-align:right;font-weight:700;margin-bottom:0}
+  .next-wrap{margin-top:50px;opacity:0;transition:opacity 1.2s;text-align:center}
+  .next-wrap.show{opacity:1}
+
+  /* ===== PAGE 2: CONFESS ===== */
+  #page2 h2{font-family:'Caveat',cursive;font-size:clamp(2.4rem,8vw,4.2rem);line-height:1.15;margin-bottom:14px}
+  #page2 .pre{font-family:'Caveat',cursive;font-size:1.6rem;opacity:.75;margin-bottom:10px}
+  #page2 p.sub{max-width:440px;font-size:1.1rem;opacity:.85;margin-bottom:38px;line-height:1.7;white-space:pre-line}
+  .actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;min-height:60px}
+  #noBtn{transition:left .25s,top .25s,transform .2s}
+
+  /* HASIL */
+  #result{
+    position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(255,228,238,.96);z-index:50;text-align:center;padding:24px;overflow-y:auto;
+  }
+  #result.show{display:flex;animation:pageIn .6s}
+  #result .polaroid{opacity:1;transform:rotate(-3deg);padding-bottom:70px;margin-bottom:26px}
+  #result .polaroid:hover{transform:rotate(0) scale(1.03)}
+  #result .big{font-family:'Caveat',cursive;font-size:clamp(2rem,7vw,3.2rem);margin-bottom:8px}
+  #result .sub{max-width:440px;line-height:1.7;opacity:.85;white-space:pre-line}
+  .confetti{position:fixed;top:-30px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
+  footer{position:relative;z-index:1;text-align:center;padding:30px;opacity:.55;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<section id="intro" class="page active full">
+  <div class="envelope">💌</div>
+  <h1 id="introTitle"></h1>
+  <p id="introText"></p>
+  <button class="btn" id="openBtn">Buka dong 🤍</button>
+</section>
+
+<!-- PAGE 1: POLAROID + SURAT -->
+<section id="page1" class="page">
+  <div class="gtitle" id="galleryTitle"></div>
+  <div id="polaroids"></div>
+  <div class="scroll-hint">scroll terus ya ↓</div>
+
+  <div class="letter" id="letter"></div>
+
+  <div class="next-wrap" id="nextWrap">
+    <button class="btn" id="nextBtn">Lanjut →</button>
+  </div>
+</section>
+
+<!-- PAGE 2: CONFESS -->
+<section id="page2" class="page full">
+  <div class="pre" id="qPre"></div>
+  <h2 id="qTitle"></h2>
+  <p class="sub" id="qText"></p>
+  <div class="actions">
+    <button class="btn" id="yesBtn">Mau 💖</button>
+    <button class="btn ghost" id="noBtn">Gak dulu</button>
+  </div>
+</section>
+
+<!-- HASIL -->
+<div id="result">
+  <div class="polaroid show" style="--rot:-3deg">
+    <div class="photo" id="resultPhoto"></div>
+    <div class="caption" id="resultCaption"></div>
+  </div>
+  <div class="big" id="resultBig"></div>
+  <div class="sub" id="resultSub"></div>
+</div>
+
+<footer id="footer"></footer>
+
+<script>
+/* ==========================================================
+   ✏️  EDIT BAGIAN INI AJA — SEMUA TEKS & FOTO ADA DI SINI
+   ========================================================== */
+const CONFIG = {
+  herName: "Nama Dia",     // ganti nama dia
+  yourName: "Gilbert",      // ganti Gilbert
+
+  /* ---------- INTRO ---------- */
+  introTitle: "Hai, manda 👋",
+  introText:  "Ada kata-kata yang terlalu lama aku simpan sendiri.\nSebelum jadi sunyi, izinkan aku menitipkannya padamu.",
+
+  /* ---------- PAGE 1: POLAROID ---------- */
+  galleryTitle: "Sebelum aku bercerita, lihat dulu potongan-potongan kecil ini...",
+
+  // Taruh foto di folder yang sama dengan index.html, isi nama file di "img".
+  // Kalau dikosongin / file gak ada, muncul placeholder emoji.
+  memories: [
+    { img: "foto1.jpg", emoji:"📸", caption: "PAP PAS KAMU BILANG HAPPY, DISANA AKU SENEG BANGET" },
+    { img: "foto2.jpg", emoji:"☕", caption: "MY FAV PAP #1" },
+    { img: "foto3.jpg", emoji:"🌙", caption: "OMG INI KAH WUJUD ASLI SEORANG PRINCESS PAMULANG ?!!" },
+    { img: "foto4.jpg", emoji:"✨", caption: "Kamu selalu cantik, dan aku selalu jatuh lagi" }
+  ],
+
+  /* ---------- SURAT PANJANG (satu item = satu paragraf) ---------- */
+  letter: [
+    "Untuk manda,",
+    "Aku tau aku manusia yang gak sempurna. Aku sering salah ngomong, sering salah ambil sikap, dan kadang aku sendiri bingung sama isi kepalaku.",
+    "Aku bukan orang yang paling pandai merangkai kata, bukan juga yang paling punya segalanya. Yang aku punya cuma hati yang jujur dan keinginan buat terus belajar jadi lebih baik.",
+    "Tapi sejak kenal kamu, ada hal-hal kecil yang pelan-pelan berubah. Hariku jadi punya sesuatu untuk ditunggu. Gilbert di layar jadi yang paling kucari. Dan diam-diam, aku mulai merasa pulang setiap kali kita bicara.",
+    "Aku gak minta kamu jadi sempurna juga. Aku suka kamu apa adanya: yang lagi capek, yang lagi bawel, yang lagi tersenyum tanpa sadar. Semuanya.",
+    "Sudah lama aku nyimpen ini, nunggu waktu yang pas. Tapi ternyata waktu yang pas gak pernah datang sendiri. Kita yang harus berani memulainya.",
+    "Jadi malam ini, izinkan aku jujur sepenuhnya.",
+    "— {me}"
+  ],
+
+  /* ---------- PAGE 2: CONFESS ---------- */
+  questionPre:   "Jadi, setelah semua yang kutulis...",
+  questionTitle: "manda, mau gak jadi pacarku?",
+  questionText:  "Apa pun jawabanmu, aku siap menerimanya.\nAsal itu jujur dari hatimu. 🤍",
+  noTexts: ["Gak dulu", "Yakin nih?", "Coba pikir lagi 🥺", "Please...", "Aku sedih lho 😢", "Klik yang satunya aja deh 💖"],
+
+  /* ---------- HASIL KALAU DIA JAWAB YA ---------- */
+  resultPhoto:   "foto-akhir.jpg",
+  resultEmoji:   "💞",
+  resultCaption: "Bab pertama kita, dimulai hari ini 🤍",
+  resultBig:     "Terima kasih sudah memilihku, manda 🥹",
+  resultSub:     "Hari ini, doa yang diam-diam kubisikkan akhirnya punya jawaban.\nI will make you happy mandaaa.\nEvery great story starts with a single \"yes\", and I'm so glad it's yours. — gilbert",
+
+  footer: "dibuat dengan 💖 oleh {me}"
+};
+/* ========================================================== */
+
+const $ = s => document.querySelector(s);
+const fill = t => t.replaceAll("{her}", CONFIG.herName).replaceAll("{me}", CONFIG.yourName);
+
+/* isi teks */
+$("#introTitle").textContent = fill(CONFIG.introTitle);
+$("#introText").textContent  = fill(CONFIG.introText);
+$("#galleryTitle").textContent = fill(CONFIG.galleryTitle);
+$("#qPre").textContent   = fill(CONFIG.questionPre);
+$("#qTitle").textContent = fill(CONFIG.questionTitle);
+$("#qText").textContent  = fill(CONFIG.questionText);
+$("#resultBig").textContent = fill(CONFIG.resultBig);
+$("#resultSub").textContent = fill(CONFIG.resultSub);
+$("#resultCaption").textContent = fill(CONFIG.resultCaption);
+$("#footer").textContent = fill(CONFIG.footer);
+document.title = `Buat ${CONFIG.herName} 💌`;
+
+/* foto dengan fallback placeholder */
+function photoEl(src, emoji){
+  const frag = document.createDocumentFragment();
+  const ph = () => { const d=document.createElement("div"); d.className="ph"; d.textContent=emoji; return d; };
+  if(!src){ frag.appendChild(ph()); return frag; }
+  const img = new Image();
+  img.src = src; img.alt = "";
+  img.onerror = () => img.replaceWith(ph());
+  frag.appendChild(img);
+  return frag;
+}
+
+/* bikin polaroid */
+const list = $("#polaroids");
+CONFIG.memories.forEach((m,i)=>{
+  const card = document.createElement("div");
+  card.className = "polaroid";
+  card.style.setProperty("--rot", ((i%2 ? 3 : -3) - (i%3)*0.8) + "deg");
+  const photo = document.createElement("div");
+  photo.className = "photo";
+  photo.appendChild(photoEl(m.img, m.emoji));
+  const cap = document.createElement("div");
+  cap.className = "caption";
+  cap.textContent = m.caption;
+  card.append(photo, cap);
+  list.appendChild(card);
+});
+$("#resultPhoto").appendChild(photoEl(CONFIG.resultPhoto, CONFIG.resultEmoji));
+
+/* bikin surat */
+const letter = $("#letter");
+CONFIG.letter.forEach((t,i)=>{
+  const p = document.createElement("p");
+  p.textContent = fill(t);
+  if(i === CONFIG.letter.length-1) p.className = "sign";
+  letter.appendChild(p);
+});
+
+/* muncul pelan-pelan pas di-scroll */
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add("show");
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.35});
+document.querySelectorAll(".polaroid, .letter p, #nextWrap").forEach(el=>io.observe(el));
+
+/* hati melayang di background */
+function floatHeart(){
+  const h = document.createElement("div");
+  h.className = "heart-bg";
+  h.textContent = ["💗","💖","🤍","💕","🌸"][Math.floor(Math.random()*5)];
+  h.style.left = Math.random()*100 + "vw";
+  h.style.fontSize = (14 + Math.random()*22) + "px";
+  h.style.animationDuration = (7 + Math.random()*7) + "s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(), 15000);
+}
+setInterval(floatHeart, 900);
+
+/* pindah halaman */
+function goTo(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"instant"});
+}
+$("#openBtn").onclick = () => goTo("#page1");
+$("#nextBtn").onclick = () => goTo("#page2");
+
+/* tombol "Gak dulu" kabur-kaburan */
+const noBtn = $("#noBtn"), yesBtn = $("#yesBtn");
+let noCount = 0;
+function dodge(e){
+  e.preventDefault();
+  noCount++;
+  noBtn.textContent = CONFIG.noTexts[Math.min(noCount, CONFIG.noTexts.length-1)];
+  noBtn.style.position = "fixed";
+  const pad = 20;
+  noBtn.style.left = pad + Math.random()*(innerWidth  - noBtn.offsetWidth  - pad*2) + "px";
+  noBtn.style.top  = pad + Math.random()*(innerHeight - noBtn.offsetHeight - pad*2) + "px";
+  yesBtn.style.transform = `scale(${Math.min(1 + noCount*0.12, 1.8)})`;
+}
+noBtn.addEventListener("mouseenter", dodge);
+noBtn.addEventListener("touchstart", dodge, {passive:false});
+noBtn.addEventListener("click", dodge);
+
+/* jawab YA */
+yesBtn.onclick = () => {
+  $("#result").classList.add("show");
+  for(let i=0;i<90;i++) setTimeout(confetti, i*40);
+  setInterval(confetti, 250);
+};
+function confetti(){
+  const c = document.createElement("div");
+  c.className = "confetti";
+  c.textContent = ["💖","💗","🌸","✨","🤍","💕"][Math.floor(Math.random()*6)];
+  c.style.left = Math.random()*100 + "vw";
+  c.style.fontSize = (16 + Math.random()*22) + "px";
+  c.style.animationDuration = (3 + Math.random()*3) + "s";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(), 6500);
+}
+</script>
+</body>
+</html>
